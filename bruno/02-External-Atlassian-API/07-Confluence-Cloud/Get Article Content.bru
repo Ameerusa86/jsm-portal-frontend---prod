@@ -1,0 +1,21 @@
+meta {
+  name: Get Article Content
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{jiraBaseUrl}}/wiki/rest/api/content/{{articleId}}?expand=body.view,metadata.labels,version,history.lastUpdated,space,ancestors
+  body: none
+  auth: inherit
+}
+
+params:query {
+  expand: body.view,metadata.labels,version,history.lastUpdated,space,ancestors
+}
+
+assert {
+  res.status: eq 200
+  res.body.title: isDefined
+  res.body.body.view.value: isDefined
+}

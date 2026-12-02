@@ -1,0 +1,31 @@
+meta {
+  name: Add Cancellation Label
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{jiraBaseUrl}}/rest/api/3/issue/{{issueKey}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "update": {
+      "labels": [
+        {
+          "add": "cancellation-requested"
+        }
+      ]
+    }
+  }
+}
+
+assert {
+  res.status: eq 204
+}

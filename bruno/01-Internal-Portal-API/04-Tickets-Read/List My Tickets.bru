@@ -1,0 +1,39 @@
+meta {
+  name: List My Tickets
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{portalBaseUrl}}/api/jsm/tickets
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+script:post-response {
+  if (res.status === 200 && Array.isArray(res.body) && res.body.length > 0) {
+    if (res.body[0]?.key) bru.setVar("issueKey", String(res.body[0].key));
+    if (res.body[0]?.id) bru.setVar("issueId", String(res.body[0].id));
+  }
+}
+
+tests {
+  test("returns tickets scoped to the logged-in user", function () {
+    expect(res.body).to.be.an("array");
+    if (res.body.length > 0) {
+      expect(res.body[0]).to.have.property("key");
+      expect(res.body[0]).to.have.property("summary");
+      expect(res.body[0]).to.have.property("status");
+    }
+  });
+}
+
+docs {
+  Lists all Jira tickets reported by the authenticated session user (`app/api/jsm/tickets/route.ts`).
+  Automatically captures `issueKey` and `issueId` from the most recent ticket.
+}

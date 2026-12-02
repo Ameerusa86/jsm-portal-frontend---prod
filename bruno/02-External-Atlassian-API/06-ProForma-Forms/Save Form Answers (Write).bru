@@ -1,0 +1,34 @@
+meta {
+  name: Save Form Answers (Write)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{formsBaseUrl}}/{{cloudId}}/issue/{{issueId}}/form/{{attachedFormId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "answers": {
+      "1": {
+        "text": "[API TEST] Sample ProForma answer"
+      }
+    }
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  ⚠️ Saves structured ProForma answers to `{{attachedFormId}}` on `{{issueId}}` (matches `app/api/jsm/submit/route.ts`).
+  Adjust the question IDs (`"1"`, etc.) to match `design.questions` returned by `Get Form Schema`.
+}

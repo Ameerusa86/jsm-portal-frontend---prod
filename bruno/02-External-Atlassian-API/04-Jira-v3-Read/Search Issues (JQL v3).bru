@@ -1,0 +1,30 @@
+meta {
+  name: Search Issues (JQL v3)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/api/3/search/jql?jql=ORDER BY created DESC&maxResults=10&fields=summary,created,updated,status,issuetype,project,priority,reporter,assignee,resolution,organizations
+  body: none
+  auth: inherit
+}
+
+params:query {
+  jql: ORDER BY created DESC
+  maxResults: 10
+  fields: summary,created,updated,status,issuetype,project,priority,reporter,assignee,resolution,organizations
+}
+
+assert {
+  res.status: eq 200
+  res.body.issues: isArray
+}
+
+script:post-response {
+  const first = res.body?.issues?.[0];
+  if (res.status === 200 && first) {
+    if (first.key) bru.setVar("issueKey", String(first.key));
+    if (first.id) bru.setVar("issueId", String(first.id));
+  }
+}

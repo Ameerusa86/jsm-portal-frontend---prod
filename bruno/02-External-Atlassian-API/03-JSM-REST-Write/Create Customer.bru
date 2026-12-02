@@ -1,0 +1,27 @@
+meta {
+  name: Create Customer
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/customer
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  X-ExperimentalApi: opt-in
+}
+
+body:json {
+  {
+    "email": "{{testUserEmail}}",
+    "displayName": "Test Portal User"
+  }
+}
+
+docs {
+  ⚠️ Auto-provisions a JSM customer account (used as fallback in `app/api/jsm/submit/route.ts` when `raiseOnBehalfOf` fails for a first-time user).
+}

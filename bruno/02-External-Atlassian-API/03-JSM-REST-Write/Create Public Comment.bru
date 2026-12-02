@@ -1,0 +1,26 @@
+meta {
+  name: Create Public Comment
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/request/{{issueKey}}/comment
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "body": "[API TEST] Direct JSM public comment from Bruno.",
+    "public": true
+  }
+}
+
+assert {
+  res.status: eq 201
+}

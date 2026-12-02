@@ -1,0 +1,30 @@
+meta {
+  name: Search Articles (CQL)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{jiraBaseUrl}}/wiki/rest/api/search?cql=type = page AND (title ~ "{{searchQuery}}" OR text ~ "{{searchQuery}}")&excerpt=highlight&limit=15&expand=content.space
+  body: none
+  auth: inherit
+}
+
+params:query {
+  cql: type = page AND (title ~ "{{searchQuery}}" OR text ~ "{{searchQuery}}")
+  excerpt: highlight
+  limit: 15
+  expand: content.space
+}
+
+assert {
+  res.status: eq 200
+  res.body.results: isArray
+}
+
+script:post-response {
+  const firstId = res.body?.results?.[0]?.content?.id;
+  if (res.status === 200 && firstId) {
+    bru.setVar("articleId", String(firstId));
+  }
+}

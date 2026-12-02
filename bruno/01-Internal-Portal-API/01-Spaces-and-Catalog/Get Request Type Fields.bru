@@ -1,0 +1,50 @@
+meta {
+  name: Get Request Type Fields
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{portalBaseUrl}}/api/jsm/fields/{{requestTypeId}}?serviceDeskId={{serviceDeskId}}
+  body: none
+  auth: inherit
+}
+
+params:query {
+  serviceDeskId: {{serviceDeskId}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.fields: isArray
+}
+
+script:post-response {
+  if (res.status === 200) {
+    if (res.body?.formId) {
+      bru.setVar("formId", String(res.body.formId));
+    }
+    if (res.body?.debugInfo?.cloudId) {
+      bru.setVar("cloudId", String(res.body.debugInfo.cloudId));
+    }
+    if (res.body?.debugInfo?.projectId) {
+      bru.setVar("projectId", String(res.body.debugInfo.projectId));
+    }
+  }
+}
+
+tests {
+  test("returns merged Jira and ProForma fields", function () {
+    expect(res.body.fields).to.be.an("array");
+    if (res.body.fields.length > 0) {
+      expect(res.body.fields[0]).to.have.property("id");
+      expect(res.body.fields[0]).to.have.property("type");
+      expect(res.body.fields[0]).to.have.property("source");
+    }
+  });
+}
+
+docs {
+  Resolves standard JSM request type fields and merges attached ProForma form questions in visual layout order (`app/api/jsm/fields/[id]/route.ts`).
+  Automatically captures `formId`, `cloudId`, and `projectId` when returned.
+}

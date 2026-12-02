@@ -1,0 +1,16 @@
+meta {
+  name: Get Form Schema
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{formsBaseUrl}}/{{cloudId}}/project/{{projectId}}/form/{{formId}}
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.design: isDefined
+}

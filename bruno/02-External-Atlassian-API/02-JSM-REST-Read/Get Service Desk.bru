@@ -1,0 +1,22 @@
+meta {
+  name: Get Service Desk
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/servicedesk/{{serviceDeskId}}
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.projectId: isDefined
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.projectId) {
+    bru.setVar("projectId", String(res.body.projectId));
+  }
+}

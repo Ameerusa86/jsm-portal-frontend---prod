@@ -1,0 +1,49 @@
+meta {
+  name: Get Request Types (Single Desk)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{portalBaseUrl}}/api/jsm/request-types?serviceDeskId={{serviceDeskId}}
+  body: none
+  auth: inherit
+}
+
+params:query {
+  serviceDeskId: {{serviceDeskId}}
+  ~includeHidden: false
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+script:post-response {
+  if (res.status === 200 && Array.isArray(res.body) && res.body.length > 0) {
+    const unlocked = res.body.find((rt) => !rt.isLocked) || res.body[0];
+    if (unlocked?.id) bru.setVar("requestTypeId", String(unlocked.id));
+    if (unlocked?.name) bru.setVar("requestTypeName", String(unlocked.name));
+  }
+}
+
+tests {
+  test("returns visible request types with portalUrl", function () {
+    expect(res.body).to.be.an("array");
+    if (res.body.length > 0) {
+      expect(res.body[0]).to.have.property("id");
+      expect(res.body[0]).to.have.property("name");
+      expect(res.body[0]).to.have.property("portalUrl");
+    }
+  });
+
+  test("never leaks sandbox URLs", function () {
+    expect(JSON.stringify(res.body).toLowerCase()).to.not.include("sandbox");
+  });
+}
+
+docs {
+  Fetches portal-visible request types and native groups for a single `serviceDeskId` (`app/api/jsm/request-types/route.ts`).
+  Automatically captures `requestTypeId` and `requestTypeName` from the first unlocked request type.
+}

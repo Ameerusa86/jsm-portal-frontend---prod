@@ -1,0 +1,22 @@
+meta {
+  name: Get Customer Request
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/request/{{issueKey}}
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.issueKey: eq {{issueKey}}
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.issueId) {
+    bru.setVar("issueId", String(res.body.issueId));
+  }
+}

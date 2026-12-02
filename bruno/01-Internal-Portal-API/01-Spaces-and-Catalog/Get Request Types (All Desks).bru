@@ -1,0 +1,26 @@
+meta {
+  name: Get Request Types (All Desks)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{portalBaseUrl}}/api/jsm/request-types?serviceDeskId=all
+  body: none
+  auth: inherit
+}
+
+params:query {
+  serviceDeskId: all
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+tests {
+  test("returns aggregated request types across all desks", function () {
+    expect(res.body).to.be.an("array");
+  });
+}

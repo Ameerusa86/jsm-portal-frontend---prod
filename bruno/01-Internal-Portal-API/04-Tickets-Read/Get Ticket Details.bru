@@ -1,0 +1,28 @@
+meta {
+  name: Get Ticket Details
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{portalBaseUrl}}/api/jsm/tickets/{{issueKey}}
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.key: eq {{issueKey}}
+}
+
+tests {
+  test("returns status history and public comments", function () {
+    expect(res.body).to.have.property("summary");
+    expect(res.body).to.have.property("statusHistory").that.is.an("array");
+    expect(res.body).to.have.property("comments").that.is.an("array");
+  });
+}
+
+docs {
+  Retrieves full ticket details, Jira metadata (priority, assignee, project), status transition timeline, and public customer comments (`app/api/jsm/tickets/[id]/route.ts`).
+}

@@ -1,0 +1,40 @@
+meta {
+  name: Refresh Access Token
+  type: http
+  seq: 1
+}
+
+post {
+  url: https://auth.atlassian.com/oauth/token
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "grant_type": "refresh_token",
+    "client_id": "{{atlassianClientId}}",
+    "client_secret": "{{atlassianClientSecret}}",
+    "refresh_token": "{{atlassianRefreshToken}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.access_token: isDefined
+}
+
+script:post-response {
+  if (res.status === 200) {
+    if (res.body?.access_token) bru.setVar("atlassianAccessToken", res.body.access_token);
+    if (res.body?.refresh_token) bru.setVar("atlassianRefreshToken", res.body.refresh_token);
+  }
+}
+
+docs {
+  ⚠️ Atlassian uses rotating refresh tokens—running this invalidates the previous refresh token and updates `atlassianRefreshToken` in Bruno runtime vars.
+}

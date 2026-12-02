@@ -1,0 +1,24 @@
+meta {
+  name: List Project Forms
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{formsBaseUrl}}/{{cloudId}}/project/{{projectId}}/form
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+script:post-response {
+  if (res.status === 200 && Array.isArray(res.body) && res.body.length > 0) {
+    if (res.body[0]?.id) {
+      bru.setVar("formId", String(res.body[0].id));
+    }
+  }
+}

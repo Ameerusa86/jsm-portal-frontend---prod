@@ -1,0 +1,27 @@
+meta {
+  name: Get Session
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{portalBaseUrl}}/api/auth/session
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("active session contains @emsmc.com user", function () {
+    if (res.body && res.body.user && res.body.user.email) {
+      expect(res.body.user.email.toLowerCase()).to.include("@emsmc.com");
+    }
+  });
+}
+
+docs {
+  Verifies that your `sessionCookie` environment secret is valid and active (`app/api/auth/[...nextauth]/route.ts`).
+}

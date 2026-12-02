@@ -1,0 +1,45 @@
+meta {
+  name: Get Spaces
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{portalBaseUrl}}/api/jsm/spaces
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.values: isArray
+}
+
+script:post-response {
+  const values = res.body?.values;
+  if (res.status === 200 && Array.isArray(values) && values.length > 0) {
+    const preferred =
+      values.find((s) => String(s.id) === String(bru.getEnvVar("serviceDeskId"))) ||
+      values[0];
+    if (preferred?.id) bru.setVar("serviceDeskId", String(preferred.id));
+    if (preferred?.projectId) bru.setVar("projectId", String(preferred.projectId));
+  }
+}
+
+tests {
+  test("returns enriched service desks with portalId and category", function () {
+    const values = res.body.values || [];
+    expect(values.length).to.be.greaterThan(0);
+    expect(values[0]).to.have.property("portalId");
+    expect(values[0]).to.have.property("category");
+  });
+
+  test("never leaks sandbox URLs", function () {
+    expect(JSON.stringify(res.body).toLowerCase()).to.not.include("sandbox");
+  });
+}
+
+docs {
+  Lists all accessible JSM service desks enriched with Jira project categories and resolved customer portal IDs (`app/api/jsm/spaces/route.ts`).
+  Automatically captures `serviceDeskId` and `projectId` for downstream requests.
+}

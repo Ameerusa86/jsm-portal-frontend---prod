@@ -1,0 +1,30 @@
+meta {
+  name: Get Workflow Transitions
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/api/3/issue/{{issueKey}}/transitions?expand=transitions.fields
+  body: none
+  auth: inherit
+}
+
+params:query {
+  expand: transitions.fields
+}
+
+assert {
+  res.status: eq 200
+  res.body.transitions: isArray
+}
+
+script:post-response {
+  const transitions = res.body?.transitions || [];
+  const cancelMatch = transitions.find((t) =>
+    /cancel|withdraw|close/i.test(`${t.name || ""} ${t.to?.name || ""}`)
+  );
+  if (cancelMatch?.id) {
+    bru.setVar("transitionId", String(cancelMatch.id));
+  }
+}

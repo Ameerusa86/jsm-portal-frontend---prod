@@ -1,0 +1,21 @@
+meta {
+  name: Group Picker Search
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/api/3/group/picker?query={{directoryQuery}}&maxResults=25
+  body: none
+  auth: inherit
+}
+
+params:query {
+  query: {{directoryQuery}}
+  maxResults: 25
+}
+
+assert {
+  res.status: eq 200
+  res.body.groups: isArray
+}

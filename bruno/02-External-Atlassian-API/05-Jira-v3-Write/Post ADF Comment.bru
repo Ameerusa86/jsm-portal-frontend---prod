@@ -1,0 +1,39 @@
+meta {
+  name: Post ADF Comment
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{jiraBaseUrl}}/rest/api/3/issue/{{issueKey}}/comment
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "body": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "[API TEST] ADF comment posted from Bruno."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+
+assert {
+  res.status: eq 201
+}

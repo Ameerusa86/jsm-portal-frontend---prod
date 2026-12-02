@@ -1,0 +1,16 @@
+meta {
+  name: Get Project
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/api/3/project/{{projectId}}
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.id: isDefined
+}

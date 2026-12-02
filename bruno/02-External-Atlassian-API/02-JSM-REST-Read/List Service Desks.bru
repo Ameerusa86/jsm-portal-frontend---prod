@@ -1,0 +1,27 @@
+meta {
+  name: List Service Desks
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/servicedesk
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.values: isArray
+}
+
+script:post-response {
+  const values = res.body?.values;
+  if (res.status === 200 && Array.isArray(values) && values.length > 0) {
+    const preferred =
+      values.find((s) => String(s.id) === String(bru.getEnvVar("serviceDeskId"))) ||
+      values[0];
+    if (preferred?.id) bru.setVar("serviceDeskId", String(preferred.id));
+    if (preferred?.projectId) bru.setVar("projectId", String(preferred.projectId));
+  }
+}

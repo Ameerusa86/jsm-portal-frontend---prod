@@ -1,0 +1,24 @@
+meta {
+  name: List My Tickets (Filtered)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{portalBaseUrl}}/api/jsm/tickets?search={{searchQuery}}&limit=25
+  body: none
+  auth: inherit
+}
+
+params:query {
+  search: {{searchQuery}}
+  limit: 25
+  ~space: ITSD
+  ~column: priority
+  ~value: High
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}

@@ -1,0 +1,31 @@
+meta {
+  name: Search Users
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{portalBaseUrl}}/api/jsm/directory?type=user&query={{directoryQuery}}
+  body: none
+  auth: inherit
+}
+
+params:query {
+  type: user
+  query: {{directoryQuery}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.choices: isArray
+}
+
+tests {
+  test("returns user picker choices", function () {
+    expect(res.body.choices).to.be.an("array");
+    if (res.body.choices.length > 0) {
+      expect(res.body.choices[0]).to.have.property("accountId");
+      expect(res.body.choices[0]).to.have.property("label");
+    }
+  });
+}

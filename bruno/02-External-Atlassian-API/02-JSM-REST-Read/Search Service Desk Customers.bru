@@ -1,0 +1,20 @@
+meta {
+  name: Search Service Desk Customers
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/servicedesk/{{serviceDeskId}}/user?query={{directoryQuery}}
+  body: none
+  auth: inherit
+}
+
+params:query {
+  query: {{directoryQuery}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.values: isArray
+}

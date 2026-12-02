@@ -1,0 +1,36 @@
+meta {
+  name: Proxy Article Image
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{portalBaseUrl}}/api/jsm/knowledgebase/image?url={{articleImageUrl}}&full=1
+  body: none
+  auth: inherit
+}
+
+params:query {
+  url: {{articleImageUrl}}
+  full: 1
+}
+
+headers {
+  Accept: image/*,*/*
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("returns cacheable image stream", function () {
+    const contentType = res.headers["content-type"] || "";
+    expect(contentType.length).to.be.greaterThan(0);
+  });
+}
+
+docs {
+  Proxies authenticated Confluence images and attachments from authorized `.atlassian.net` domains (`app/api/jsm/knowledgebase/image/route.ts`).
+  Run `Get Article HTML` first to populate `articleImageUrl`, or paste a Confluence image URL manually.
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Get Customer Transitions
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/request/{{issueKey}}/transition
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.values: isArray
+}
+
+script:post-response {
+  const values = res.body?.values || [];
+  const cancelMatch = values.find((t) =>
+    /cancel|withdraw|close/i.test(String(t.name || ""))
+  );
+  if (cancelMatch?.id) {
+    bru.setVar("transitionId", String(cancelMatch.id));
+  }
+}

@@ -1,0 +1,22 @@
+meta {
+  name: User Picker Search
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/api/3/user/picker?query={{directoryQuery}}&maxResults=25&showAvatar=true
+  body: none
+  auth: inherit
+}
+
+params:query {
+  query: {{directoryQuery}}
+  maxResults: 25
+  showAvatar: true
+}
+
+assert {
+  res.status: eq 200
+  res.body.users: isArray
+}

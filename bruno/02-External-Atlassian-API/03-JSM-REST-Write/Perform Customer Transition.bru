@@ -1,0 +1,32 @@
+meta {
+  name: Perform Customer Transition
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/request/{{issueKey}}/transition
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "id": "{{transitionId}}",
+    "additionalComment": {
+      "body": "Request canceled by the reporter."
+    }
+  }
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  ⚠️ Executes a customer-facing transition (e.g. Cancel). Run `02-JSM-REST-Read/Get Customer Transitions` first to populate `{{transitionId}}`.
+}

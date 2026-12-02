@@ -1,0 +1,16 @@
+meta {
+  name: Get Request Status History
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/request/{{issueKey}}/status
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.values: isArray
+}

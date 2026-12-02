@@ -1,0 +1,24 @@
+meta {
+  name: Get Request Type Groups
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/servicedesk/{{serviceDeskId}}/requesttypegroup?limit=100
+  body: none
+  auth: inherit
+}
+
+params:query {
+  limit: 100
+}
+
+headers {
+  X-ExperimentalApi: opt-in
+}
+
+assert {
+  res.status: eq 200
+  res.body.values: isArray
+}

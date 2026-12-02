@@ -1,0 +1,42 @@
+meta {
+  name: Create Customer Request
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/request
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "serviceDeskId": "{{serviceDeskId}}",
+    "requestTypeId": "{{requestTypeId}}",
+    "requestFieldValues": {
+      "summary": "[API TEST] Direct JSM REST test ticket",
+      "description": "Created directly via Bruno against /rest/servicedeskapi/request."
+    }
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.issueKey: isDefined
+}
+
+script:post-response {
+  if (res.status === 201) {
+    if (res.body?.issueKey) bru.setVar("issueKey", String(res.body.issueKey));
+    if (res.body?.issueId) bru.setVar("issueId", String(res.body.issueId));
+  }
+}
+
+docs {
+  ⚠️ Creates a customer request directly in JSM. Add `"raiseOnBehalfOf": "{{testUserEmail}}"` to test creating on behalf of another user.
+}

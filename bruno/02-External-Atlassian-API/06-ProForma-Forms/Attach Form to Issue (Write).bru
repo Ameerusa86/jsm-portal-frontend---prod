@@ -1,0 +1,38 @@
+meta {
+  name: Attach Form to Issue (Write)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{formsBaseUrl}}/{{cloudId}}/issue/{{issueId}}/form
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "formTemplate": {
+      "id": "{{formId}}"
+    }
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.id: isDefined
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.id) {
+    bru.setVar("attachedFormId", String(res.body.id));
+  }
+}
+
+docs {
+  ⚠️ Attaches a ProForma form template to an existing issue `{{issueId}}` and captures `attachedFormId` for saving answers.
+}

@@ -1,0 +1,16 @@
+meta {
+  name: Get Request Type Fields
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/servicedesk/{{serviceDeskId}}/requesttype/{{requestTypeId}}/field
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.requestTypeFields: isArray
+}

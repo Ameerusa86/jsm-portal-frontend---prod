@@ -1,0 +1,30 @@
+meta {
+  name: Get Request Types
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/servicedesk/{{serviceDeskId}}/requesttype?limit=100
+  body: none
+  auth: inherit
+}
+
+params:query {
+  limit: 100
+}
+
+assert {
+  res.status: eq 200
+  res.body.values: isArray
+}
+
+script:post-response {
+  const values = res.body?.values;
+  if (res.status === 200 && Array.isArray(values) && values.length > 0) {
+    const visible =
+      values.find((rt) => Array.isArray(rt.groupIds) && rt.groupIds.length > 0) ||
+      values[0];
+    if (visible?.id) bru.setVar("requestTypeId", String(visible.id));
+  }
+}

@@ -1,0 +1,20 @@
+meta {
+  name: Get Issue Details
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/api/3/issue/{{issueKey}}?fields=summary,issuetype,created,updated,status,reporter,priority,assignee,project
+  body: none
+  auth: inherit
+}
+
+params:query {
+  fields: summary,issuetype,created,updated,status,reporter,priority,assignee,project
+}
+
+assert {
+  res.status: eq 200
+  res.body.key: eq {{issueKey}}
+}

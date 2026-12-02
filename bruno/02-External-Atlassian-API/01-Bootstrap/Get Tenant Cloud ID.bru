@@ -1,0 +1,26 @@
+meta {
+  name: Get Tenant Cloud ID
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{jiraBaseUrl}}/_edge/tenant_info
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.cloudId: isDefined
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.cloudId) {
+    bru.setVar("cloudId", String(res.body.cloudId));
+  }
+}
+
+docs {
+  Public tenant endpoint used by `lib/jira.ts` (`getCloudId`) to resolve `cloudId` for ProForma Forms API calls.
+}

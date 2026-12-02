@@ -1,0 +1,62 @@
+meta {
+  name: Submit Ticket
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{portalBaseUrl}}/api/jsm/submit
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "serviceDeskId": "{{serviceDeskId}}",
+    "requestTypeId": "{{requestTypeId}}",
+    "requestTypeName": "{{requestTypeName}}",
+    "formId": null,
+    "fieldValues": {
+      "summary": "[API TEST] Automated Bruno verification ticket",
+      "description": "Created via Bruno collection for end-to-end API testing. Safe to cancel."
+    },
+    "fields": [
+      {
+        "id": "summary",
+        "name": "Summary",
+        "type": "text",
+        "required": true,
+        "source": "jira"
+      },
+      {
+        "id": "description",
+        "name": "Description",
+        "type": "paragraph",
+        "required": false,
+        "source": "jira"
+      }
+    ],
+    "userEmail": "{{testUserEmail}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+  res.body.issueKey: isDefined
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.issueKey) {
+    bru.setVar("issueKey", String(res.body.issueKey));
+  }
+}
+
+docs {
+  ⚠️ Creates a live ticket in Jira Service Management (`app/api/jsm/submit/route.ts`).
+  Captures the created `issueKey` so you can immediately test `Post Comment` and clean up with `Cancel Ticket`.
+}

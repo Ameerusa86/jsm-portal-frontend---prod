@@ -1,0 +1,21 @@
+meta {
+  name: User Search
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/api/3/user/search?query={{directoryQuery}}&maxResults=25
+  body: none
+  auth: inherit
+}
+
+params:query {
+  query: {{directoryQuery}}
+  maxResults: 25
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}

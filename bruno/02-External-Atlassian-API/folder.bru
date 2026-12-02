@@ -1,0 +1,22 @@
+meta {
+  name: 02-External-Atlassian-API
+  seq: 2
+}
+
+headers {
+  Accept: application/json
+}
+
+auth {
+  mode: basic
+}
+
+auth:basic {
+  username: {{jiraUserEmail}}
+  password: {{jiraApiToken}}
+}
+
+docs {
+  Direct Atlassian Cloud API requests using the backend Service Account (`jiraUserEmail` + `jiraApiToken` via Basic Auth).
+  Run `01-Bootstrap/Get Tenant Cloud ID` first to auto-populate `{{cloudId}}` for ProForma Forms calls.
+}

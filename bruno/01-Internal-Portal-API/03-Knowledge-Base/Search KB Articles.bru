@@ -1,0 +1,46 @@
+meta {
+  name: Search KB Articles
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{portalBaseUrl}}/api/jsm/knowledgebase?query={{searchQuery}}&serviceDeskId={{serviceDeskId}}
+  body: none
+  auth: inherit
+}
+
+params:query {
+  query: {{searchQuery}}
+  serviceDeskId: {{serviceDeskId}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.results: isArray
+}
+
+script:post-response {
+  const results = res.body?.results;
+  if (res.status === 200 && Array.isArray(results) && results.length > 0) {
+    const firstId = results[0]?.id || results[0]?.source?.pageId;
+    if (firstId) {
+      bru.setVar("articleId", String(firstId));
+    }
+  }
+}
+
+tests {
+  test("excludes compliance or restricted spaces", function () {
+    const restricted = ["compliance", "comp", "legal", "audit", "grc", "soc2", "iso", "confidential", "governance"];
+    for (const item of res.body.results || []) {
+      const key = String(item.spaceKey || item.source?.spaceKey || "").toLowerCase();
+      expect(restricted).to.not.include(key);
+    }
+  });
+}
+
+docs {
+  Searches Knowledge Base articles via JSM KB API or folder-locked Confluence CQL (`app/api/jsm/knowledgebase/route.ts`).
+  Automatically captures `articleId` from the first matching article.
+}

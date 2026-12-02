@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "JSM Customer Portal",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

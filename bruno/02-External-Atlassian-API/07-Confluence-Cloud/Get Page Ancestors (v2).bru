@@ -1,0 +1,16 @@
+meta {
+  name: Get Page Ancestors (v2)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{jiraBaseUrl}}/wiki/api/v2/pages/{{articleId}}/ancestors
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.results: isArray
+}

@@ -1,0 +1,17 @@
+headers {
+  Accept: application/json
+}
+
+docs {
+  # JSM Customer Portal — Bruno API Collection
+
+  Covers all actively used internal Next.js Route Handlers (`/api/jsm/*`) and external Atlassian Cloud REST APIs (JSM, Jira Platform v3, ProForma Forms, Confluence Cloud, and OAuth).
+
+  ## Quick Setup
+  1. Open this `bruno/` folder in Bruno (**Open Collection**).
+  2. Select the **Local** or **Production** environment.
+  3. Fill in the secret variables:
+     - `jiraUserEmail` & `jiraApiToken` (Backend Service Account for external Atlassian APIs)
+     - `sessionCookie` (Copy `authjs.session-token` on localhost or `__Secure-authjs.session-token` on HTTPS prod from browser DevTools after logging in)
+  4. Run read-only folders freely; mutating folders (`05-Tickets-Write`, `02-Write`, etc.) are separated so smoke tests never accidentally create or modify production tickets.
+}

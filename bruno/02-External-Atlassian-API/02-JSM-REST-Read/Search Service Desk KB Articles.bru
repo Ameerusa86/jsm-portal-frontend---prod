@@ -1,0 +1,30 @@
+meta {
+  name: Search Service Desk KB Articles
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{jiraBaseUrl}}/rest/servicedeskapi/servicedesk/{{serviceDeskId}}/knowledgebase/article?query={{searchQuery}}&highlight=true&limit=15
+  body: none
+  auth: inherit
+}
+
+params:query {
+  query: {{searchQuery}}
+  highlight: true
+  limit: 15
+}
+
+assert {
+  res.status: eq 200
+  res.body.values: isArray
+}
+
+script:post-response {
+  const first = res.body?.values?.[0];
+  const pageId = first?.source?.pageId || first?.id;
+  if (res.status === 200 && pageId) {
+    bru.setVar("articleId", String(pageId));
+  }
+}

@@ -1,0 +1,24 @@
+meta {
+  name: Get Accessible Resources
+  type: http
+  seq: 2
+}
+
+get {
+  url: https://api.atlassian.com/oauth/token/accessible-resources
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{atlassianAccessToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+docs {
+  Lists Atlassian Cloud sites accessible to an OAuth Bearer token (only populated if product OAuth scopes beyond `read:me` are granted).
+}

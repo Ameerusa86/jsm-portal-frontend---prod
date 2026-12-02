@@ -1,0 +1,44 @@
+meta {
+  name: Get Article HTML
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{portalBaseUrl}}/api/jsm/knowledgebase/articleUrl?articleId={{articleId}}&serviceDeskId={{serviceDeskId}}
+  body: none
+  auth: inherit
+}
+
+params:query {
+  articleId: {{articleId}}
+  serviceDeskId: {{serviceDeskId}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.title: isDefined
+  res.body.htmlContent: isDefined
+}
+
+script:post-response {
+  if (res.status === 200 && typeof res.body?.htmlContent === "string") {
+    const match = res.body.htmlContent.match(/\/api\/jsm\/knowledgebase\/image\?url=([^"&']+)/);
+    if (match && match[1]) {
+      bru.setVar("articleImageUrl", decodeURIComponent(match[1]));
+    }
+  }
+}
+
+tests {
+  test("returns article metadata and HTML body", function () {
+    expect(res.body.title).to.be.a("string");
+    expect(res.body.htmlContent).to.be.a("string");
+    expect(res.body.baseUrl).to.be.a("string");
+  });
+}
+
+docs {
+  Fetches full Confluence article HTML via the backend Service Account, enforces optional folder lock, and rewrites inline image URLs to `/api/jsm/knowledgebase/image` (`app/api/jsm/knowledgebase/articleUrl/route.ts`).
+  Automatically captures `articleImageUrl` if the article contains an inline Atlassian image.
+}
